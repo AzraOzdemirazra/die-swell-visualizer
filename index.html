@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Die Swell and Extrusion Flow Instabilities</title>
+  <style>
+    /* =========================================================================
+       ME455 ACADEMIC ENGINEERING WORKBENCH — ZERO-DEPENDENCY STYLESHEET
+       High-contrast, projector-friendly palette for classroom & GitHub Pages
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --navy: #1e40af;
+      --navy-dark: #1e3a8a;
+      --navy-soft: #eff6ff;
+      --steel-dark: #475569;
+      --steel-mid: #64748b;
+      --melt: #f29f85;
+      --melt-line: #c2410c;
+
+      --stable: #15803d;
+      --stable-bg: #f0fdf4;
+      --stable-border: #86efac;
+
+      --sharkskin: #b45309;
+      --sharkskin-bg: #fffbeb;
+      --sharkskin-border: #fcd34d;
+
+      --stickslip: #c2410c;
+      --stickslip-bg: #fff7ed;
+      --stickslip-border: #fdba74;
+
+      --gross: #b91c1c;
+      --gross-bg: #fef2f2;
+      --gross-border: #fca5a5;
+
+      --qual: #6d28d9;
+      --qual-bg: #f5f3ff;
+      --qual-border: #c4b5fd;
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- HEADER BAR ---------- */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-top {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: var(--shadow);
+    }
+
+    /* Classroom Presets Strip */
+    .presets-bar {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+    }
+
+    .presets-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    /* ---------- MAIN CONTAINER & TABS ---------- */
+    .main-wrap {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ---------- 3-REGION SIMULATOR LAYOUT ---------- */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+    }
+
+    /* ---------- LEFT CONTROL PANEL ---------- */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-section {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-section:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin-bottom: 10px;
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .select-input:focus {
+      outline: 2px solid var(--navy);
+      outline-offset: 1px;
+    }
+
+    .material-meta {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      background: var(--surface-alt);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Mode Selector Buttons */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .mode-btn.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .mode-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .mode-btn.active.mode-qual {
+      background: var(--qual);
+      border-color: var(--qual);
+    }
+
+    .manual-badge {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--qual-bg);
+      border: 1px solid var(--qual-border);
+      color: var(--qual);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .manual-badge.visible {
+      display: block;
+    }
+
+    /* Parameter Sliders */
+    .slider-group {
+      margin-bottom: 11px;
+    }
+
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+    }
+
+    .slider-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    /* Checkboxes & Play/Pause */
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--navy);
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    /* ---------- RIGHT COLUMN (CANVAS + KPI + PLOTS) ---------- */
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Quantitative vs Qualitative Distinction Bar */
+    .distinction-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tag-pill {
+      font-size: 0.75rem;
+      line-height: 1.35;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      flex: 1 1 300px;
+    }
+
+    .tag-quant {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+    }
+
+    .tag-qual {
+      background: var(--qual-bg);
+      color: var(--qual);
+      border: 1px solid var(--qual-border);
+    }
+
+    /* Main Flow Canvas */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #ffffff;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-container {
+        height: 290px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Regime Status Banner */
+    .regime-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--stable-border);
+      background: var(--stable-bg);
+      color: var(--stable);
+    }
+
+    .regime-banner.regime-stable {
+      background: var(--stable-bg);
+      border-color: var(--stable-border);
+      color: var(--stable);
+    }
+
+    .regime-banner.regime-sharkskin {
+      background: var(--sharkskin-bg);
+      border-color: var(--sharkskin-border);
+      color: var(--sharkskin);
+    }
+
+    .regime-banner.regime-stick-slip {
+      background: var(--stickslip-bg);
+      border-color: var(--stickslip-border);
+      color: var(--stickslip);
+    }
+
+    .regime-banner.regime-gross {
+      background: var(--gross-bg);
+      border-color: var(--gross-border);
+      color: var(--gross);
+    }
+
+    .regime-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .regime-desc {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .regime-pill {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1280px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card.primary {
+      border-color: #93c5fd;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0 2px;
+      line-height: 1.15;
+    }
+
+    .kpi-card.primary .kpi-value {
+      color: var(--navy);
+      font-size: 1.75rem;
+    }
+
+    .kpi-unit {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      font-family: var(--font-mono);
+    }
+
+    /* Stress Threshold Progress Bar */
+    .stress-bar-wrap {
+      margin-top: 6px;
+    }
+
+    .stress-bar-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #22c55e 0%,
+        #22c55e 22%,
+        #f59e0b 22%,
+        #f59e0b 49%,
+        #f97316 49%,
+        #f97316 78%,
+        #ef4444 78%,
+        #ef4444 100%
+      );
+      overflow: visible;
+    }
+
+    .stress-bar-marker {
+      position: absolute;
+      top: -3px;
+      width: 4px;
+      height: 14px;
+      background: #0f172a;
+      border: 1px solid #ffffff;
+      border-radius: 2px;
+      transform: translateX(-50%);
+      transition: left 0.1s linear;
+    }
+
+    .stress-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      font-family: var(--font-mono);
+      color: var(--text-light);
+      margin-top: 3px;
+    }
+
+    /* Two Side-by-Side Live Plots */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .plots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plot-box {
+      height: 280px;
+      width: 100%;
+      padding: 8px;
+    }
+
+    /* ---------- TAB 2: THEORY, EQUATIONS & LIMITATIONS ---------- */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theory-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .theory-card.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .theory-card h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--navy-soft);
+    }
+
+    .theory-card h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 12px 0 6px;
+    }
+
+    .theory-card p, .theory-card li {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .theory-card ul {
+      padding-left: 18px;
+    }
+
+    .eq-block {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--navy);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text);
+      margin: 8px 0 12px;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .data-table td {
+      color: var(--text-muted);
+    }
+
+    .data-table td.mono {
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* ---------- ADDITIONS IN THE MERGED VERSION ---------- */
+    :focus-visible { outline: 3px solid #1e40af; outline-offset: 1px; }
+    .kpi-label, .section-heading, .presets-label { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+    .material-meta { margin-bottom: 12px; }
+    @media (min-width: 1281px) { .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .note { font-size: 0.8rem; color: var(--text-muted); }
+    details summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; padding: 4px 0 8px; }
+    .slider-label-row { align-items: center; }
+    .slider-val { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; }
+    .slider-val input, .cal input { width: 78px; font: 700 0.84rem var(--font-mono); color: var(--navy); text-align: right;
+      border: 1px solid var(--border-strong); border-radius: 5px; padding: 4px 5px; background: #fff; }
+    .slider-val span { min-width: 44px; font-weight: 500; color: var(--text-muted); }
+    input[type="range"] { touch-action: pan-y; }
+    .cal { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 6px 0; font-size: 0.82rem; }
+    .cal label { display: grid; gap: 2px; } .cal .btn-action { width: auto; }
+    .overlay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+    .overlay-bar .check-item { white-space: nowrap; }
+    .distinction-bar { border-bottom: 0; border-top: 1px solid var(--border); }
+    .tag-pill { flex: 1 1 260px; font-weight: 500; font-size: 0.8rem; }
+    .canvas-container { border-radius: 0; }
+    .warnings { margin: 0; padding: 10px 14px 10px 32px; font-size: 0.86rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+    .warnings:empty { display: none; }
+    .stress-bar-track { margin-top: 10px; background: none; }
+    .stress-ticks { position: relative; height: 16px; display: block; font-size: 0.7rem; }
+    .stress-ticks span { position: absolute; transform: translateX(-50%); }
+    .cmp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scroll { overflow-x: auto; }
+    #cases th, #cases td { white-space: nowrap; }
+    .data-table { margin-top: 0; }
+    .theory-card table + p, .theory-card .scroll + p { margin-top: 10px; }
+    @media (max-width: 1080px) {
+      .app-header { position: static; }
+      .presets-inner { flex-wrap: nowrap; overflow-x: auto; } .preset-btn { flex: none; min-height: 38px; }
+      .sim-grid { display: flex; flex-direction: column; align-items: stretch; }
+      .workspace-col { display: contents; }
+      .workspace-col > *, .controls { order: 4; }
+      .stage { order: 1; position: sticky; top: 0; z-index: 20; } .regime-banner { order: 2; } .controls { order: 3; }
+    }
+    @media (max-width: 720px) {
+      .main-wrap { padding: 10px 12px 28px; }
+      .canvas-container { height: 230px; }
+      .stage .card-header, .stage .distinction-bar { display: none; }
+      .overlay-bar { flex-wrap: nowrap; overflow-x: auto; padding: 6px 10px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-value, .kpi-card.primary .kpi-value { font-size: 1.25rem; }
+      .kpi-card.wide { grid-column: 1 / -1; }
+      .mode-btn { min-height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">ME 455</div>
+        <div class="brand-title">
+          <h1>Die Swell &amp; Extrusion Flow Instabilities</h1>
+          <p>Interactive visualizer, Manufacturing of Polymeric Structures, Fall 2026</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Pages">
+        <button class="nav-tab active" data-tab="simulator">Simulator</button>
+        <button class="nav-tab" data-tab="theory">Theory &amp; limitations</button>
+      </nav>
+    </div>
+    <div class="presets-bar"><div class="presets-inner" id="presets"><span class="presets-label">Presets</span></div></div>
+  </header>
+
+  <main class="main-wrap">
+    <section id="tab-simulator" class="tab-panel active">
+      <div class="sim-grid">
+        <aside class="card controls">
+          <div class="card-header"><div class="card-title">Controls</div></div>
+          <div class="card-body control-panel">
+            <div class="control-section">
+              <div class="section-heading">Visualization mode</div>
+              <div class="mode-grid" id="modeButtons">
+                <button class="mode-btn full-width" data-mode="auto">Auto (from wall shear stress)</button>
+                <button class="mode-btn" data-mode="stable">Stable</button>
+                <button class="mode-btn" data-mode="sharkskin">Sharkskin</button>
+                <button class="mode-btn" data-mode="stick-slip">Stick-slip</button>
+                <button class="mode-btn" data-mode="gross">Gross melt fracture</button>
+              </div>
+            </div>
+            <div class="control-section">
+              <div class="section-heading">Process and die</div>
+              <div id="s-process"></div>
+            </div>
+            <div class="control-section">
+              <div class="section-heading">Melt</div>
+              <select id="materialSelect" class="select-input" aria-label="Material"></select>
+              <div id="materialMeta" class="material-meta"></div>
+              <div id="s-melt"></div>
+            </div>
+            <details class="control-section">
+              <summary>Defect limits, die entry and memory</summary>
+              <div id="s-more"></div>
+            </details>
+            <details class="control-section">
+              <summary>Find G from a measured swell</summary>
+              <p class="note">Enter a swell ratio measured on a long die and its wall shear stress.</p>
+              <div class="cal">
+                <label>B <input id="calB" type="number" step="0.01" value="1.40"></label>
+                <label>τw (MPa) <input id="calT" type="number" step="0.01" value="0.08"></label>
+                <button class="btn-action" id="calGo">Use this G</button>
+              </div>
+              <p class="note" id="calOut" role="status"></p>
+            </details>
+          </div>
+        </aside>
+
+        <div class="workspace-col">
+          <div class="card stage">
+            <div class="card-header">
+              <div class="card-title">Melt flow through the die</div>
+              <div class="note" id="canvasNote"></div>
+            </div>
+            <div class="overlay-bar" role="group" aria-label="Visual overlays">
+              <button id="btnPlayPause" class="preset-btn">Pause animation</button>
+              <label class="check-item"><input type="checkbox" id="chk-calc" checked> Calculated diameter</label>
+              <label class="check-item"><input type="checkbox" id="chk-vel" checked> Velocity profiles</label>
+              <label class="check-item"><input type="checkbox" id="chk-newt" checked> Newtonian reference</label>
+              <label class="check-item"><input type="checkbox" id="chk-stream" checked> Streamlines</label>
+              <label class="check-item"><input type="checkbox" id="chk-dims" checked> Dimensions</label>
+            </div>
+            <div class="canvas-container"><canvas id="flowCanvas" role="img" aria-label="Melt flowing through the die and swelling at the exit"></canvas></div>
+            <div class="distinction-bar">
+              <div class="tag-pill tag-quant"><b>Calculated:</b> final diameter (dashed line), velocity profiles, all numbers</div>
+              <div class="tag-pill tag-qual"><b>Illustration only:</b> defect shapes, swelling distance, funnel, playback speed</div>
+            </div>
+          </div>
+
+          <div id="regimeBanner" class="regime-banner" role="status">
+            <div><div id="regimeTitle" class="regime-title"></div><div id="regimeDesc" class="regime-desc"></div></div>
+            <div id="regimePill" class="regime-pill"></div>
+          </div>
+          <ul id="warnings" class="warnings"></ul>
+
+          <div class="kpi-grid" id="kpis"></div>
+
+          <div class="plots-grid">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Flow curve and defect limits (τw vs. γ̇w)</div></div>
+              <div class="plot-box"><canvas id="flowCurveCanvas" role="img" aria-label="Wall shear stress against wall shear rate"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Effect of land length (B vs. L/D₀)</div></div>
+              <div class="plot-box"><canvas id="relaxCurveCanvas" role="img" aria-label="Swell ratio against land length"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card compare">
+            <div class="card-header">
+              <div class="card-title">Compare cases</div>
+              <div class="cmp-actions"><button class="preset-btn" id="pin">Save current case</button><button class="preset-btn" id="csv">Download flow-rate sweep (CSV)</button></div>
+            </div>
+            <div class="card-body scroll"><table class="data-table" id="cases"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-theory" class="tab-panel">
+      <div class="theory-grid">
+        <article class="theory-card">
+          <h2>Why the melt swells and breaks up</h2>
+          <h3>Die swell</h3>
+          <p>Shear in the die stretches and aligns the chains. This creates a first normal stress difference N₁. At the exit the wall no longer holds the melt, the chains recoil along the flow, and the strand becomes thicker than the die.</p>
+          <h3>Land length</h3>
+          <p>The Deborah number De = λ/tₚ compares the relaxation time with the time spent in the land. A longer land gives the melt time to forget the stretching at the die entry, so the swell falls toward the long-die value B∞.</p>
+          <h3>Defects</h3>
+          <p><strong>Sharkskin</strong> starts at the die exit. The surface layer accelerates suddenly from the wall speed to the strand speed and tears in fine ridges. In <strong>stick-slip</strong> the melt alternately sticks to and slips along the wall, which gives rough and smooth bands. <strong>Gross melt fracture</strong> is linked to the die entry, where the converging flow breaks up, so the whole strand is distorted.</p>
+        </article>
+        <article class="theory-card">
+          <h2>Equations</h2>
+          <div class="eq-block"><strong>Shear rate</strong><br>v̄ = Q/(πR²), &nbsp; γ̇aw = 4Q/(πR³)<br>γ̇w = γ̇aw·(3n+1)/(4n) &nbsp; [Rabinowitsch]</div>
+          <div class="eq-block"><strong>Stress and pressure</strong><br>m(T) = m₀·exp[−a(T−T₀)], &nbsp; τw = m(T)·γ̇wⁿ<br>Δp = 2τw(L + eR)/R &nbsp; [Bagley]</div>
+          <div class="eq-block"><strong>Swell</strong><br>S_R = N₁/(2τw) = τw/G &nbsp; [Hooke's law in shear]<br>B∞ = 0.13 + (1 + S_R²/2)^(1/6) &nbsp; [Tanner]<br>B = B∞ + k(B∞ − 1.13)·exp(−1/De)</div>
+          <div class="eq-block"><strong>Memory</strong><br>De = λ(T)·v̄/L, &nbsp; λ(T) = λ₀·exp[−a(T−T₀)/n]</div>
+          <div class="eq-block"><strong>Velocity in the land</strong><br>u(r)/v̄ = (3n+1)/(n+1)·[1 − (r/R)^((n+1)/n)]</div>
+          <p>The last term in B is our own simplification. It gives the right trend with land length, but k is not measured. Set k = 0 to use the Tanner equation alone.</p>
+        </article>
+        <article class="theory-card">
+          <h2>Calculated or illustration</h2>
+          <div class="scroll"><table class="data-table">
+            <tr><th>Calculated</th><th>Illustration only</th></tr>
+            <tr><td>γ̇w, τw, η, Δp, S_R, N₁, De, B, Dₑ</td><td>Shape and size of ridges, bands and distortions</td></tr>
+            <tr><td>Velocity profiles and streamline positions in the land</td><td>Distance over which the strand swells</td></tr>
+            <tr><td>Final diameter (dashed line)</td><td>Flow in the funnel, axial scale</td></tr>
+            <tr><td>Regime, by comparing τw with the set limits</td><td>Playback speed</td></tr>
+          </table></div>
+        </article>
+        <article class="theory-card">
+          <h2>Assumptions and limitations</h2>
+          <ul>
+            <li>Steady, isothermal, fully developed flow in a round die, without wall slip. Viscous heating is ignored.</li>
+            <li>G is constant. The default of 30 kPa is an assumption, so B shows trends until G is fitted to data.</li>
+            <li>The Tanner equation assumes a long land and ignores gravity, drawing, cooling and surface tension. It can overpredict swell at high rates.</li>
+            <li>The power law overpredicts viscosity at low shear rates.</li>
+            <li>n = 1 alone does not make the melt inelastic, because G stays finite. A Newtonian fluid has no elasticity (S_R = 0) and gives B = 1.13.</li>
+            <li>The defect limits come mainly from polyethylene and depend on grade, die material and temperature.</li>
+            <li>Above a defect limit, B is only a nominal average diameter.</li>
+          </ul>
+        </article>
+        <article class="theory-card">
+          <h2>Material data</h2>
+          <div class="scroll"><table class="data-table" id="matTable"></table></div>
+          <p>m₀, n, a and T₀ are from the lecture slides, Table 3.1. The value λ₀ = 0.30 s is the PP value of the lecture's pipe die example; the other λ₀ values and all G values are assumed.</p>
+        </article>
+        <article class="theory-card">
+          <h2>Demo guide</h2>
+          <ul>
+            <li><strong>Flow rate:</strong> save presets 1 and 4. Only Q changes. The stress passes 0.10 MPa and the swell rises.</li>
+            <li><strong>Land length:</strong> save presets 2 and 3. Only L changes. De falls from 3 to 1 and the swell drops slightly, while τw stays the same.</li>
+            <li><strong>Shear thinning:</strong> on preset 1, choose the Stable mode, then raise n to 1.00. The velocity profile moves onto the Newtonian parabola. Look only at the profile: with m₀ unchanged, τw and B also rise.</li>
+            <li><strong>Defects:</strong> step through presets 4, 5 and 6 and follow the operating point on the flow curve.</li>
+          </ul>
+        </article>
+        <article class="theory-card span-2">
+          <h2>Sources</h2>
+          <ul>
+            <li>E. Yıldırım, ME455 lecture slides, "Melt Rheology" and "Extrusion Dies," Fall 2026.</li>
+            <li>R. I. Tanner, "A theory of die swell," J. Polym. Sci. Part A-2, 8, 2067–2078, 1970.</li>
+            <li>D. S. Kalika and M. M. Denn, "Wall slip and extrudate distortion in linear low-density polyethylene," J. Rheol., 31, 815–834, 1987.</li>
+            <li>US patents 5,444,795 and 5,508,051 (gross fracture limits). Details are in the README.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="app-footer">ME455 final project. Runs offline in a browser, no installation.</footer>
+
+  <script>
+    /* =========================================================================
+       1. MATERIALS AND PRESETS
+       m0 (Pa·s^n), n, a (1/°C), T0 (°C): ME455 lecture slides, Table 3.1.
+       lambda0 (s): 0.30 for PP from the lecture's pipe die example, others assumed.
+       G (kPa): assumed for all materials.
+       tc1, tc2, tc3 (MPa): sharkskin, stick-slip and gross fracture limits, see README.
+       ========================================================================= */
+    /* DATA START */
+    const MATERIALS = {
+      "PP":    { name: "Polypropylene (PP)", m0: 7500,  n: 0.38, a: 0.004, T0: 200, lambda0: 0.30, G: 30, tc1: 0.10, tc2: 0.43, tc3: 0.50 },
+      "PE-HD": { name: "PE-HD (HDPE)",       m0: 20000, n: 0.41, a: 0.002, T0: 180, lambda0: 0.60, G: 30, tc1: 0.10, tc2: 0.43, tc3: 0.50 },
+      "PE-LD": { name: "PE-LD (LDPE)",       m0: 6000,  n: 0.39, a: 0.013, T0: 160, lambda0: 0.50, G: 30, tc1: 0.13, tc2: 0.13, tc3: 0.13 },
+      "PS":    { name: "Polystyrene (PS)",   m0: 28000, n: 0.28, a: 0.025, T0: 170, lambda0: 0.45, G: 30, tc1: 0.10, tc2: 0.43, tc3: 0.50 },
+      "PVC":   { name: "PVC",                m0: 17000, n: 0.26, a: 0.019, T0: 180, lambda0: 0.35, G: 30, tc1: 0.10, tc2: 0.43, tc3: 0.50 }
+    };
+    const PRESETS = [
+      { label: "1. PP, stable",         expect: "stable",     mat: "PP",    Q: 0.80, D0: 4.0, L: 30, T: 200 },
+      { label: "2. Lecture, De = 3",    expect: "stable",     mat: "PP",    Q: 3.77, D0: 4.0, L: 30, T: 200 },
+      { label: "3. Longer land, De = 1", expect: "stable",    mat: "PP",    Q: 3.77, D0: 4.0, L: 90, T: 200 },
+      { label: "4. PP, sharkskin",      expect: "sharkskin",  mat: "PP",    Q: 6.00, D0: 4.0, L: 30, T: 200 },
+      { label: "5. PE-HD, stick-slip",  expect: "stick-slip", mat: "PE-HD", Q: 4.20, D0: 3.0, L: 30, T: 180 },
+      { label: "6. PE-HD, gross fracture", expect: "gross",   mat: "PE-HD", Q: 3.70, D0: 2.5, L: 20, T: 180 }
+    ];
+    const DEFAULTS = { e: 2.0, k: 0.35 };
+    /* DATA END */
+
+    /* =========================================================================
+       2. MODEL (no drawing code; tests/validate.js reads this block)
+       Inputs: Q cm³/s, D0 mm, L mm, T °C, m0, n, a, T0, G kPa, lambda0 s, e, k, tc1..tc3 MPa
+       ========================================================================= */
+    /* MODEL START */
+    const tanner = SR => 0.13 + Math.pow(1 + 0.5 * SR * SR, 1 / 6);
+
+    function regimeOf(tau, p) {
+      if (tau >= p.tc3) return "gross";
+      if (tau >= p.tc2) return "stick-slip";
+      if (tau >= p.tc1) return "sharkskin";
+      return "stable";
+    }
+    function computeRheology(p) {
+      const R = p.D0 / 2 * 1e-3, L_m = p.L * 1e-3, Q = p.Q * 1e-6;
+      const v_bar = Q / (Math.PI * R * R), t_process = L_m / v_bar;
+      const m_T = p.m0 * Math.exp(-p.a * (p.T - p.T0));
+      const lambda_T = p.lambda0 * Math.exp(-p.a * (p.T - p.T0) / p.n);   // shift that keeps G constant
+      const gamma_aw = 4 * Q / (Math.PI * R ** 3);
+      const rabinowitsch = (3 * p.n + 1) / (4 * p.n);
+      const gamma_w = gamma_aw * rabinowitsch;
+      const tau_w = m_T * Math.pow(gamma_w, p.n), tau_MPa = tau_w / 1e6;
+      const eta = tau_w / gamma_w, eta_app = tau_w / gamma_aw;
+      const dp_MPa = 2 * tau_w * (L_m + p.e * R) / R / 1e6;
+      const De = lambda_T / t_process;
+      const S_R = tau_w / (p.G * 1e3);                 // Hooke's law in shear
+      const N1_MPa = 2 * tau_MPa * S_R;
+      const B_inf = tanner(S_R);                       // Tanner, long die
+      const B = B_inf + p.k * (B_inf - 1.13) * Math.exp(-1 / De);   // land memory, own simplification
+      return { R, v_bar, t_process, m_T, lambda_T, gamma_aw, rabinowitsch, gamma_w, tau_w, tau_MPa, eta, eta_app,
+               dp_MPa, De, S_R, N1_MPa, B_inf, B, D_e: B * p.D0, LD: p.L / p.D0, predictedRegime: regimeOf(tau_MPa, p) };
+    }
+    /* Flow rate (cm³/s) at which the wall shear stress reaches tau (MPa) */
+    function flowAtStress(tau, p) {
+      const m_T = p.m0 * Math.exp(-p.a * (p.T - p.T0));
+      const g = Math.pow(tau * 1e6 / m_T, 1 / p.n);
+      return g * 4 * p.n / (3 * p.n + 1) * Math.PI * Math.pow(p.D0 / 2 * 1e-3, 3) / 4 * 1e6;
+    }
+    /* Modulus (kPa) that reproduces a measured long-die swell B at wall stress tau (MPa) */
+    function modulusFromSwell(B, tau) {
+      const x = Math.pow(B - 0.13, 6) - 1;
+      return x > 0 ? tau * 1e3 / Math.sqrt(2 * x) : NaN;
+    }
+    /* Power-law tube flow: u/v̄ at xi = r/R, and the flow fraction inside xi */
+    const uProfile = (xi, n) => (3 * n + 1) / (n + 1) * (1 - Math.pow(xi, (n + 1) / n));
+    const flowFraction = (xi, n) => (3 * n + 1) / (n + 1) * (xi * xi - 2 * n / (3 * n + 1) * Math.pow(xi, (3 * n + 1) / n));
+    /* MODEL END */
+
+    /* =========================================================================
+       3. STATE AND CONTROLS
+       ========================================================================= */
+    const $ = id => document.getElementById(id);
+    const REGIMES = {
+      "stable":     { title: "Stable", css: "regime-stable", color: "#22c55e", wash: "rgba(34,197,94,.10)", desc: "The strand is smooth and swells evenly." },
+      "sharkskin":  { title: "Sharkskin", css: "regime-sharkskin", color: "#f59e0b", wash: "rgba(245,158,11,.15)", desc: "The surface layer tears at the die exit and leaves fine ridges." },
+      "stick-slip": { title: "Stick-slip", css: "regime-stick-slip", color: "#f97316", wash: "rgba(249,115,22,.22)", desc: "The melt alternately sticks to and slips along the wall, leaving rough and smooth bands." },
+      "gross":      { title: "Gross melt fracture", css: "regime-gross", color: "#ef4444", wash: "rgba(239,68,68,.14)", desc: "The flow breaks up near the die entry and the whole strand is distorted." }
+    };
+    const state = { matKey: "PP", mode: "auto", paused: false, results: null };
+    const cases = [];
+
+    const SLIDERS = {
+      "s-process": [
+        ["Q", "Flow rate Q", "cm³/s", 0.01, 20, 0.01, true], ["D0", "Die diameter D₀", "mm", 1, 10, 0.1],
+        ["L", "Land length L", "mm", 2, 120, 1], ["T", "Melt temperature T", "°C", 140, 260, 1]],
+      "s-melt": [
+        ["n", "Power-law index n", "", 0.2, 1, 0.01], ["m0", "Consistency m₀ at T₀", "Pa·sⁿ", 1000, 40000, 100],
+        ["G", "Elastic modulus G", "kPa", 5, 200, 0.5, true], ["lambda0", "Relaxation time λ₀ at T₀", "s", 0.01, 5, 0.01, true]],
+      "s-more": [
+        ["tc1", "Sharkskin starts at", "MPa", 0.05, 0.8, 0.01], ["tc2", "Stick-slip starts at", "MPa", 0.05, 0.8, 0.01], ["tc3", "Gross fracture starts at", "MPa", 0.05, 0.8, 0.01],
+        ["e", "Bagley entrance correction e", "", 0, 8, 0.5], ["k", "Land memory factor k (0 = off)", "", 0, 1, 0.05]]
+    };
+    const controls = {};
+    for (const box in SLIDERS) for (const [key, name, unit, lo, hi, st, log] of SLIDERS[box]) {
+      const el = document.createElement("div"); el.className = "slider-group";
+      el.innerHTML = `<div class="slider-label-row"><label class="slider-name" for="num-${key}">${name}</label><div class="slider-val"><input type="number" id="num-${key}" min="${lo}" max="${hi}" step="${st}"><span>${unit}</span></div></div><input type="range" aria-label="${name}">`;
+      const num = el.querySelector("input[type=number]"), rng = el.querySelector("input[type=range]");
+      rng.min = log ? 0 : lo; rng.max = log ? 1000 : hi; rng.step = log ? 1 : st;
+      const dec = (String(st).split(".")[1] || "").length;
+      const put = v => { state[key] = Math.min(hi, Math.max(lo, +v.toFixed(dec))); clearPreset(); refresh(); };
+      rng.addEventListener("input", () => put(log ? lo * Math.pow(hi / lo, rng.value / 1000) : +rng.value));
+      num.addEventListener("change", () => { const v = parseFloat(num.value); if (isFinite(v)) put(v); else refresh(); });
+      controls[key] = { sync() { num.value = +state[key].toFixed(dec); rng.value = log ? 1000 * Math.log(state[key] / lo) / Math.log(hi / lo) : state[key]; } };
+      $(box).append(el);
+    }
+    for (const k in MATERIALS) $("materialSelect").add(new Option(MATERIALS[k].name, k));
+    PRESETS.forEach((p, i) => {
+      const b = document.createElement("button"); b.className = "preset-btn"; b.textContent = p.label; b.dataset.preset = i;
+      b.onclick = () => applyPreset(i); $("presets").append(b);
+    });
+    const presetBtns = [...document.querySelectorAll("[data-preset]")];
+    const clearPreset = () => presetBtns.forEach(b => b.classList.remove("active"));
+
+    function loadMaterial(key) { const { name, ...d } = MATERIALS[key]; Object.assign(state, d, { matKey: key }); }
+    function applyPreset(i) {
+      const { label, expect, mat, ...p } = PRESETS[i];
+      loadMaterial(mat); Object.assign(state, DEFAULTS, p, { mode: "auto" });
+      presetBtns.forEach((b, j) => b.classList.toggle("active", i === j)); tracers.forEach(t => { t.x = null; }); refresh();
+    }
+    $("materialSelect").onchange = e => { loadMaterial(e.target.value); state.T = state.T0; clearPreset(); refresh(); };
+    const modeBtns = [...document.querySelectorAll("[data-mode]")];
+    modeBtns.forEach(b => b.onclick = () => { state.mode = b.dataset.mode; refresh(); });
+    $("btnPlayPause").onclick = () => { state.paused = !state.paused; $("btnPlayPause").textContent = state.paused ? "Play animation" : "Pause animation"; };
+    $("calGo").onclick = () => {
+      const G = modulusFromSwell(+$("calB").value, +$("calT").value);
+      if (!(G >= 5 && G <= 200)) { $("calOut").textContent = "No usable result. B must be above 1.13 and G must fall between 5 and 200 kPa."; return; }
+      state.G = +G.toFixed(1); clearPreset(); $("calOut").textContent = `G set to ${state.G} kPa.`; refresh();
+    };
+    const tabs = [...document.querySelectorAll(".nav-tab")];
+    tabs.forEach(t => t.onclick = () => {
+      tabs.forEach(x => x.classList.toggle("active", x === t));
+      ["simulator", "theory"].forEach(k => $("tab-" + k).classList.toggle("active", k === t.dataset.tab));
+      scrollTo(0, 0);
+      if (t.dataset.tab === "simulator") { drawFlowCurve(); drawLandCurve(); }
+    });
+
+    /* =========================================================================
+       4. NUMBERS, WARNINGS, CASE TABLE
+       ========================================================================= */
+    const sig = v => v >= 1000 ? Math.round(v).toLocaleString("en-US") : v >= 100 ? v.toFixed(0) : String(+v.toPrecision(3));
+    const activeRegime = () => state.mode === "auto" ? state.results.predictedRegime : state.mode;
+
+    function refresh() {
+      const r = state.results = computeRheology(state), s = state, act = activeRegime(), info = REGIMES[act];
+      for (const k in controls) controls[k].sync();
+      $("materialSelect").value = s.matKey;
+      $("materialMeta").textContent = `T₀ = ${s.T0} °C, a = ${s.a} /°C`;
+      modeBtns.forEach(b => { const on = b.dataset.mode === s.mode; b.classList.toggle("active", on); b.classList.toggle("mode-qual", on && s.mode !== "auto"); b.setAttribute("aria-pressed", on); });
+      $("canvasNote").textContent = `${MATERIALS[s.matKey].name}, L/D₀ = ${r.LD.toFixed(1)}`;
+
+      $("regimeBanner").className = "regime-banner " + info.css;
+      $("regimeTitle").textContent = s.mode === "auto" ? info.title : info.title + " (shown by choice)";
+      $("regimeDesc").textContent = s.mode === "auto" ? info.desc : `The current settings give: ${REGIMES[r.predictedRegime].title.toLowerCase()}.`;
+      $("regimePill").textContent = `τw = ${r.tau_MPa.toFixed(3)} MPa`;
+
+      const w = [];
+      if (r.predictedRegime !== "stable") w.push("The strand is unstable here. B is a nominal average, not the real surface.");
+      if (r.S_R > 6) w.push("Recoverable shear is above 6. The swell value is an extrapolation.");
+      if (r.gamma_w < 10) w.push("Low shear rate: the power law may overpredict the viscosity.");
+      if (r.gamma_w > 1e4) w.push("The shear rate is above 10,000 1/s, outside the usual processing range.");
+      if (r.dp_MPa > 30) w.push("Δp is above 30 MPa. Viscous heating would make the flow non-isothermal.");
+      $("warnings").innerHTML = w.map(x => `<li>${x}</li>`).join("");
+
+      const smax = Math.max(s.tc1, s.tc2, s.tc3) * 1.3, pc = v => Math.min(100, v / smax * 100);
+      const c1 = pc(Math.min(s.tc1, s.tc2, s.tc3)), c2 = pc(Math.min(s.tc2, s.tc3)), c3 = pc(s.tc3), C = k => REGIMES[k].color;
+      const ticks = [...new Set([s.tc1, s.tc2, s.tc3])].filter((v, i, a) => i === 0 || pc(v) - pc(a[i - 1]) > 18 || innerWidth <= 720);
+      const bar = `<div class="stress-bar-wrap"><div class="stress-bar-track" style="background:linear-gradient(90deg,${C("stable")} ${c1}%,${C("sharkskin")} ${c1}% ${c2}%,${C("stick-slip")} ${c2}% ${c3}%,${C("gross")} ${c3}%)"><div class="stress-bar-marker" style="left:${pc(r.tau_MPa)}%"></div></div><div class="stress-ticks">${ticks.map(v => `<span style="left:${pc(v)}%">${v.toFixed(2)}</span>`).join("")}</div></div>`;
+      const card = (l, v, u, sub, c = "") => `<div class="kpi-card ${c}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}${u ? `<span class="kpi-unit">${u}</span>` : ""}</div>${sub}</div>`;
+      const sub = t => `<div class="kpi-sub">${t}</div>`;
+      $("kpis").innerHTML = [
+        card("Swell ratio B = Dₑ/D₀", r.B.toFixed(2), "", sub(`Long die: B∞ = ${r.B_inf.toFixed(2)}`), "primary"),
+        card("Strand diameter Dₑ", r.D_e.toFixed(2), "mm", sub(`Die ${s.D0.toFixed(1)} mm, +${((r.B - 1) * 100).toFixed(0)}%`)),
+        card("Wall shear stress τw", r.tau_MPa.toFixed(3), "MPa", bar, "wide"),
+        card("Max. stable flow rate", sig(flowAtStress(Math.min(s.tc1, s.tc2, s.tc3), s)), "cm³/s", sub(`Now ${sig(s.Q)} cm³/s`)),
+        card("Deborah number De", sig(r.De), "", sub(`λ = ${r.lambda_T.toFixed(2)} s, tₚ = ${sig(r.t_process)} s`)),
+        card("Recoverable shear S_R", r.S_R.toFixed(2), "", sub(`N₁ = ${sig(r.N1_MPa)} MPa`)),
+        card("Wall shear rate γ̇w", sig(r.gamma_w), "1/s", sub(`Apparent ${sig(r.gamma_aw)}, ×${r.rabinowitsch.toFixed(2)}`)),
+        card("Viscosity at the wall η", sig(r.eta), "Pa·s", sub(`Apparent ${sig(r.eta_app)} Pa·s`)),
+        card("Die pressure drop Δp", r.dp_MPa.toFixed(2), "MPa", sub(`Includes entrance, e = ${s.e.toFixed(1)}`)),
+        card("Mean velocity v̄", sig(r.v_bar * 1000), "mm/s", sub("In the die land"))
+      ].join("");
+      buildStreamTable(); drawFlowCurve(); drawLandCurve();
+    }
+
+    function drawCases() {
+      $("cases").innerHTML = !cases.length ? "<tr><td>No cases saved yet. Pick a preset or set the controls, then save.</td></tr>" :
+        "<tr><th>Case</th><th>Material</th><th>Q (cm³/s)</th><th>D₀ × L (mm)</th><th>T (°C)</th><th>n</th><th>G (kPa)</th><th>τw (MPa)</th><th>Δp (MPa)</th><th>De</th><th>B</th><th>Regime</th><th></th></tr>" +
+        cases.map(({ p, r }, i) => `<tr><td>${i + 1}</td><td>${p.matKey}</td><td>${sig(p.Q)}</td><td>${p.D0} × ${p.L}</td><td>${p.T}</td><td>${p.n}</td><td>${p.G}</td><td>${r.tau_MPa.toFixed(3)}</td><td>${r.dp_MPa.toFixed(2)}</td><td>${r.De.toFixed(2)}</td><td><strong>${r.B.toFixed(2)}</strong></td><td>${REGIMES[r.predictedRegime].title}</td><td><button class="preset-btn" data-del="${i}" aria-label="Remove case ${i + 1}">Remove</button></td></tr>`).join("");
+      document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { cases.splice(+b.dataset.del, 1); drawCases(); });
+    }
+    $("pin").onclick = () => { cases.push({ p: { ...state }, r: state.results }); drawCases(); };
+    $("csv").onclick = () => {
+      const rows = ["Q_cm3_s,wall_shear_rate_1_s,wall_shear_stress_MPa,pressure_drop_MPa,recoverable_shear,Deborah,B_long_die,B,regime"];
+      for (let i = 0; i <= 80; i++) {
+        const Q = 0.01 * Math.pow(2000, i / 80), r = computeRheology({ ...state, Q });
+        rows.push([Q, r.gamma_w, r.tau_MPa, r.dp_MPa, r.S_R, r.De, r.B_inf, r.B].map(v => +v.toPrecision(5)).concat(r.predictedRegime).join(","));
+      }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = "flow_rate_sweep.csv"; a.click();
+    };
+    $("matTable").innerHTML = "<tr><th>Polymer</th><th>m₀ (Pa·sⁿ)</th><th>n</th><th>a (1/°C)</th><th>T₀ (°C)</th><th>λ₀ (s)</th><th>G (kPa)</th></tr>" +
+      Object.values(MATERIALS).map(m => `<tr><td>${m.name}</td>${[m.m0.toLocaleString("en-US"), m.n, m.a, m.T0, m.lambda0.toFixed(2), m.G].map(v => `<td class="mono">${v}</td>`).join("")}</tr>`).join("");
+
+    /* =========================================================================
+       5. FLOW CANVAS
+       ========================================================================= */
+    const FONT = getComputedStyle(document.body).fontFamily;
+    function prepCanvas(canvas) {
+      const b = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(10, Math.round(b.width)), h = Math.max(10, Math.round(b.height));
+      if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); }
+      const ctx = canvas.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); return { ctx, w, h };
+    }
+    function text(ctx, t, x, y, color = "#0f172a", align = "center", halo = "rgba(255,255,255,.92)", size = 12) {
+      ctx.font = `700 ${size}px ${FONT}`; ctx.textAlign = align; ctx.lineJoin = "round";
+      if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = 5; ctx.strokeText(t, x, y); }
+      ctx.fillStyle = color; ctx.fillText(t, x, y);
+    }
+    function arrow(ctx, x, y, len) {
+      if (len < 1.5) return;
+      const hd = Math.min(5, len); ctx.fillStyle = ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + len, y); ctx.lineTo(x + len - hd, y - 2.6); ctx.lineTo(x + len - hd, y + 2.6); ctx.fill();
+    }
+
+    /* Radial position of each flow fraction in the land (CALCULATED) */
+    let streamTable = [];
+    function buildStreamTable() {
+      streamTable = [];
+      for (let i = 0, xi = 0; i <= 100; i++) { while (xi < 1 && flowFraction(xi, state.n) < i / 100) xi += 0.002; streamTable.push(Math.min(1, xi)); }
+    }
+    const xiOf = f => { const i = f * 100, j = Math.min(99, i | 0); return streamTable[j] + (streamTable[j + 1] - streamTable[j]) * (i - j); };
+
+    let disp = 0;                                       // distance travelled by the strand, px
+    const LINES = [0, 0.12, 0.42, 0.78];                // flow fractions of the streamlines
+    const tracers = [];
+    LINES.forEach((f, i) => (f ? [-1, 1] : [1]).forEach(side => { for (let d = 0; d < 7; d++) tracers.push({ f, side, x: null, u: ((d + i * 0.31) / 7) % 1 }); }));
+
+    function geometry(w, h) {
+      const r = state.results, k = h / 360, die = (15 + (state.D0 - 1) / 9 * 30) * k;
+      const barrel = Math.min(h * 0.34, die * 2.1 + 14 * k), x0 = 10, xc = Math.max(46, w * 0.10), xi = xc + Math.max(34, w * 0.05);
+      const xd = xi + Math.max(56, w * 0.10) + (state.L - 2) / 118 * w * 0.24;
+      return { die, barrel, x0, xc, xi, xd, xe: w - 10, cy: h * 0.52, sw: Math.min(h * 0.42, die * r.B), len: Math.max(20, die * 1.3), wall: Math.min(22, h * 0.06) };
+    }
+    const blend = (x, q) => x <= q.xd ? 0 : 1 - Math.exp(-(x - q.xd) / q.len);
+    function halfHeight(x, q) {
+      if (x <= q.xc) return q.barrel;
+      if (x < q.xi) return q.barrel + (q.die - q.barrel) * (x - q.xc) / (q.xi - q.xc);
+      return q.die + (q.sw - q.die) * blend(x, q);     // end value CALCULATED, distance ILLUSTRATION
+    }
+    /* ILLUSTRATION: defect shapes that travel with the strand. Zero mean, so they do not change the average diameter. */
+    const wob = s => (Math.sin(s) + 0.8 * Math.sin(1.73 * s + 1.1) + 0.55 * Math.sin(2.91 * s + 4)) / 2.35;
+    function defect(x, q, kind) {
+      const s = x - disp, far = 1 - Math.exp(-(x - q.xd) / 8), saw = p => ((s / p) % 1 + 1) % 1 - 0.5;
+      if (kind === "sharkskin") { const a = saw(8) * Math.min(9, 5 + q.sw * 0.05) * far; return [0, a, a]; }
+      if (kind === "stick-slip") {
+        const b = Math.sin(s * 0.055), a = -b * q.sw * 0.07 * far + (b > 0 ? saw(8) * 7 * Math.sqrt(b) * far : 0); return [0, a, a];
+      }
+      if (kind === "gross") { const c = 2 / q.sw; return [wob(s * c) * q.sw * 0.30 * far, wob(s * c * 2.1 + 9) * q.sw * 0.2 * far, wob(s * c * 1.9 + 31) * q.sw * 0.2 * far]; }
+      return [0, 0, 0];
+    }
+    const pxSpeed = () => Math.max(12, Math.min(260, 42 * Math.pow(state.results.v_bar * 1000 / 50, 0.45)));   // ILLUSTRATION
+
+    function stepFlow(dt) {
+      const w = $("flowCanvas").clientWidth, h = $("flowCanvas").clientHeight; if (!w) return;
+      const q = geometry(w, h), v = pxSpeed(), B = state.results.B;
+      disp += v / (B * B) * dt;
+      const speed = (x, f) => { const b = blend(x, q); return Math.max(2, v * (uProfile(xiOf(f), state.n) * (1 - b) + b) * Math.pow(q.die / halfHeight(x, q), x < q.xi ? 0.8 : 2)); };
+      for (const p of tracers) {
+        if (p.x === null) {                             // start evenly spaced in time along the streamline
+          let T = 0, t = 0; for (let x = q.x0; x < q.xe; x += 4) T += 4 / speed(x, p.f);
+          for (p.x = q.x0; p.x < q.xe && t < p.u * T; p.x += 4) t += 4 / speed(p.x, p.f);
+        }
+        p.x += speed(p.x, p.f) * dt;
+        if (p.x > q.xe) p.x = q.x0;
+      }
+    }
+
+    function drawFlow() {
+      const { ctx, w, h } = prepCanvas($("flowCanvas")); if (w < 20) return;
+      const s = state, r = s.results, q = geometry(w, h), cy = q.cy, kind = activeRegime(), small = w < 560;
+      ctx.clearRect(0, 0, w, h);
+      const xs = [], top = [], bot = [], mid = [];
+      for (let x = q.xd; x <= q.xe; x += 1.5) {
+        const hh = halfHeight(x, q), [c, t, b] = defect(x, q, kind);
+        xs.push(x); mid.push(c); top.push(cy + c - hh - t); bot.push(cy + c + hh + b);
+      }
+      // melt
+      ctx.beginPath(); ctx.moveTo(q.x0, cy - q.barrel); ctx.lineTo(q.xc, cy - q.barrel); ctx.lineTo(q.xi, cy - q.die);
+      xs.forEach((x, i) => ctx.lineTo(x, top[i])); for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], bot[i]);
+      ctx.lineTo(q.xi, cy + q.die); ctx.lineTo(q.xc, cy + q.barrel); ctx.lineTo(q.x0, cy + q.barrel); ctx.closePath();
+      const mg = ctx.createLinearGradient(0, cy - q.barrel, 0, cy + q.barrel);
+      mg.addColorStop(0, "#f6b59f"); mg.addColorStop(.35, "#fbd0c0"); mg.addColorStop(1, "#e88a6d"); ctx.fillStyle = mg; ctx.fill();
+      ctx.strokeStyle = "#c2410c"; ctx.lineWidth = 1.5;
+      for (const e of [top, bot]) { ctx.beginPath(); xs.forEach((x, i) => i ? ctx.lineTo(x, e[i]) : ctx.moveTo(x, e[i])); ctx.stroke(); }
+
+      // streamlines at fixed flow fractions
+      const yAt = (f, side, x) => {
+        const b = blend(x, q), xi = xiOf(f) * (1 - b) + Math.sqrt(f) * b, i = x > q.xd ? Math.min(mid.length - 1, Math.round((x - q.xd) / 1.5)) : -1;
+        return cy + (i < 0 ? 0 : mid[i]) + side * xi * halfHeight(x, q);
+      };
+      if (s.showStream) {
+        ctx.strokeStyle = "rgba(194,65,12,.5)"; ctx.lineWidth = 1.1;
+        LINES.forEach(f => (f ? [-1, 1] : [1]).forEach(side => { ctx.beginPath(); for (let x = q.x0; x <= q.xe; x += 4) x === q.x0 ? ctx.moveTo(x, yAt(f, side, x)) : ctx.lineTo(x, yAt(f, side, x)); ctx.stroke(); }));
+        ctx.fillStyle = "#7c2d12";
+        for (const p of tracers) if (p.x !== null) { ctx.beginPath(); ctx.arc(p.x, yAt(p.f, p.side, p.x), 2.4, 0, 7); ctx.fill(); }
+      }
+      // steel
+      const wy = q.barrel + q.wall;
+      for (const d of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(q.x0, cy + d * wy); ctx.lineTo(q.xd, cy + d * wy); ctx.lineTo(q.xd, cy + d * q.die); ctx.lineTo(q.xi, cy + d * q.die);
+        ctx.lineTo(q.xc, cy + d * q.barrel); ctx.lineTo(q.x0, cy + d * q.barrel); ctx.closePath(); ctx.fillStyle = "#56657a"; ctx.fill(); ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.3; ctx.stroke();
+      }
+      // CALCULATED diameter
+      if (s.showCalc) {
+        ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 2;
+        for (const d of [-1, 1]) { ctx.beginPath(); for (let x = q.xd; x <= q.xe; x += 3) ctx.lineTo(x, cy + d * halfHeight(x, q)); ctx.stroke(); }
+        ctx.restore();
+      }
+      // CALCULATED velocity profiles, both at the same scale
+      const xv = q.xi + (q.xd - q.xi) * 0.22, vs = Math.min(70, (q.xd - q.xi) * 0.6) / 2;
+      const xp = q.xd + (q.xe - q.xd) * (small ? 0.45 : 0.55);
+      if (s.showVel) {
+        const curve = n => { ctx.beginPath(); for (let i = -24; i <= 24; i++) { const y = i / 24; ctx.lineTo(xv + uProfile(Math.abs(y), n) * vs, cy + y * q.die); } ctx.stroke(); };
+        if (s.showNewt) { ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4; curve(1); ctx.restore(); }
+        ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 2; curve(s.n);
+        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xv, cy - q.die); ctx.lineTo(xv, cy + q.die); ctx.stroke();
+        [-.75, -.5, -.25, 0, .25, .5, .75].forEach(y => arrow(ctx, xv, cy + y * q.die, uProfile(Math.abs(y), s.n) * vs));
+        const i = Math.round((xp - q.xd) / 1.5), c = cy + mid[i], hh = halfHeight(xp, q);
+        ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xp, c - hh * .85); ctx.lineTo(xp, c + hh * .85); ctx.stroke();
+        [-.75, -.45, -.15, .15, .45, .75].forEach(y => arrow(ctx, xp, c + y * hh, vs / (r.B * r.B)));
+      }
+      // labels
+      const ext = kind === "gross" ? q.sw * 1.5 : q.sw + 6, yLow = Math.min(h - 10, cy + ext + 18);
+      if (s.showVel && !small) text(ctx, "Uniform speed", xp, yLow, "#1e40af");
+      if (s.showDims) {
+        const yl = Math.max(16, cy - wy - 8);
+        text(ctx, `L = ${s.L} mm`, (q.xi + q.xd) / 2, yl);
+        text(ctx, `D₀ = ${s.D0.toFixed(1)} mm`, (q.xi + q.xd) / 2, Math.min(h - 10, cy + wy + 18));
+        text(ctx, `Dₑ = ${r.D_e.toFixed(2)} mm, B = ${r.B.toFixed(2)}`, q.xe, Math.max(16, cy - ext - 10), "#1e40af", "right");
+      }
+      if (kind !== "stable") text(ctx, "Defect shape: illustration", q.xe, h - 8, "#6d28d9", "right");
+      if (kind === "sharkskin" || kind === "gross") {
+        const lip = kind === "sharkskin", x = lip ? q.xd + 3 : q.xi, y = cy - (lip ? q.die : q.die * 1.05);
+        ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.stroke();
+        if (!small) text(ctx, lip ? "Surface tears at the lip" : "Starts at the entry", lip ? q.xd + 8 : q.x0 + 4, lip ? Math.max(16, cy - wy + 6) : cy + wy + 18, "#b91c1c", "left");
+      }
+    }
+
+    /* =========================================================================
+       6. PLOTS
+       ========================================================================= */
+    function axes(ctx, w, h, pad, xl, yl) {
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+      text(ctx, xl, pad.l + (w - pad.l - pad.r) / 2, h - 6, "#334155", "center", null);
+      ctx.save(); ctx.translate(14, pad.t + (h - pad.t - pad.b) / 2); ctx.rotate(-Math.PI / 2); text(ctx, yl, 0, 0, "#334155", "center", null); ctx.restore();
+    }
+    function dot(ctx, x, y) { ctx.fillStyle = "#1e40af"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 7); ctx.fill(); ctx.stroke(); }
+    const pow10 = e => "10" + ({ "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵" })[e];
+
+    function drawFlowCurve() {
+      const { ctx, w, h } = prepCanvas($("flowCurveCanvas")); if (w < 60) return;
+      const s = state, r = s.results, pad = { l: 56, r: 12, t: 10, b: 42 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b, lo = 0.005, hi = 2;
+      const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+      const X = g => pad.l + cl(Math.log10(g) / 5, 0, 1) * pw, Y = t => pad.t + ph * (1 - cl(Math.log(t / lo) / Math.log(hi / lo), 0, 1));
+      ctx.clearRect(0, 0, w, h);
+      const t2 = Math.min(s.tc2, s.tc3), t1 = Math.min(s.tc1, t2);
+      const bands = [["stable", lo, t1], ["sharkskin", t1, t2], ["stick-slip", t2, s.tc3], ["gross", s.tc3, hi]].filter(b => b[2] > b[1]);
+      bands.forEach(([k, a, b]) => { ctx.fillStyle = REGIMES[k].wash; ctx.fillRect(pad.l, Y(b), pw, Y(a) - Y(b)); });
+      ctx.strokeStyle = "#dbe2ea"; ctx.lineWidth = 1;
+      for (let e = 0; e <= 5; e++) { ctx.beginPath(); ctx.moveTo(X(10 ** e), pad.t); ctx.lineTo(X(10 ** e), pad.t + ph); ctx.stroke(); text(ctx, pow10(e), X(10 ** e), pad.t + ph + 16, "#334155", "center", null, 11); }
+      [0.01, 0.1, 1].forEach(t => { ctx.beginPath(); ctx.moveTo(pad.l, Y(t)); ctx.lineTo(pad.l + pw, Y(t)); ctx.stroke(); text(ctx, String(t), pad.l - 6, Y(t) + 4, "#334155", "right", null, 11); });
+      ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i <= 100; i++) { const g = 10 ** (i / 20), t = r.m_T * Math.pow(g, s.n) / 1e6; if (t >= lo && t <= hi) ctx.lineTo(X(g), Y(t)); } ctx.stroke();
+      bands.forEach(([k, a, b]) => text(ctx, REGIMES[k].title, pad.l + 8, Y(Math.sqrt(a * b)) + 4, "#334155", "left", "rgba(255,255,255,.75)", 11));
+      dot(ctx, X(r.gamma_w), Y(r.tau_MPa));
+      axes(ctx, w, h, pad, "Wall shear rate γ̇w (1/s)", "Wall shear stress τw (MPa)");
+    }
+    function drawLandCurve() {
+      const { ctx, w, h } = prepCanvas($("relaxCurveCanvas")); if (w < 60) return;
+      const s = state, r = s.results, pad = { l: 56, r: 12, t: 10, b: 42 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b, xm = Math.max(40, Math.ceil(r.LD / 10) * 10);
+      const at = ld => computeRheology({ ...s, L: ld * s.D0 }).B, top = at(0.5);
+      // The axis follows the curve in steps of 0.05, so small changes with land length stay visible
+      const a = Math.floor(r.B_inf * 20 + 1e-6) / 20, b = Math.max(a + 0.1, Math.ceil(top * 20 + 0.1) / 20), span = b - a;
+      const st = span < 0.11 ? 0.02 : span < 0.26 ? 0.05 : span < 0.51 ? 0.1 : 0.2;
+      const X = v => pad.l + v / xm * pw, Y = v => pad.t + ph * (1 - (v - a) / (b - a));
+      ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "#dbe2ea"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const u = xm * i / 4;
+        ctx.beginPath(); ctx.moveTo(X(u), pad.t); ctx.lineTo(X(u), pad.t + ph); ctx.stroke(); text(ctx, sig(u), X(u), pad.t + ph + 16, "#334155", "center", null, 11);
+      }
+      for (let v = a; v < b + 1e-6; v += st) { ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(pad.l + pw, Y(v)); ctx.stroke(); text(ctx, v.toFixed(2), pad.l - 6, Y(v) + 4, "#334155", "right", null, 11); }
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad.l, Y(r.B_inf)); ctx.lineTo(pad.l + pw, Y(r.B_inf)); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = "#c2410c"; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i <= 100; i++) { const ld = 0.5 + (xm - 0.5) * i / 100; ctx.lineTo(X(ld), Y(at(ld))); } ctx.stroke();
+      text(ctx, `Dashed: long die, B∞ = ${r.B_inf.toFixed(2)}`, pad.l + pw - 8, pad.t + 16, "#475569", "right", "rgba(255,255,255,.85)", 11);
+      dot(ctx, X(r.LD), Y(r.B)); axes(ctx, w, h, pad, "Land length L/D₀", "Swell ratio B");
+    }
+
+    /* =========================================================================
+       7. START
+       ========================================================================= */
+    [["chk-calc", "showCalc"], ["chk-vel", "showVel"], ["chk-newt", "showNewt"], ["chk-stream", "showStream"], ["chk-dims", "showDims"]].forEach(([id, k]) => { state[k] = $(id).checked = true; $(id).onchange = e => { state[k] = e.target.checked; }; });
+    addEventListener("resize", () => { drawFlowCurve(); drawLandCurve(); });
+    applyPreset(0); drawCases();
+    let last = 0;
+    (function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
+      if ($("tab-simulator").classList.contains("active")) { if (!state.paused) stepFlow(dt); drawFlow(); }
+      requestAnimationFrame(loop);
+    })(0);
+  </script>
+</body>
+</html>
