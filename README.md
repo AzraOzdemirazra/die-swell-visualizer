@@ -2,9 +2,9 @@
 
 ME455 Manufacturing of Polymeric Structures, Fall 2026, final project
 
-- **Group number:** 8 (confirm)
-- **Group members:** FILL IN FULL NAMES
-- **Live page:** FILL IN GITHUB PAGES LINK
+- **Group number:** 8
+- **Group members:** Azra Özdemir - Rasim Teoman Şardağ
+- **Live page:** https://azraozdemirazra.github.io/die-swell-visualizer/
 
 The application shows a polymer melt flowing through a round extrusion die and the strand that leaves it. The user changes the flow rate, die size, temperature and melt properties, and sees the predicted swell ratio, the strand diameter and the expected flow regime: stable, sharkskin, stick-slip or gross melt fracture.
 
